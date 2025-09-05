@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloco Aventura</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.7.77/Tone.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Tema Padrão (Fundamental 1) */
+            --brand-primary: #0072B2;
+            --brand-secondary: #F59E0B;
+            --accent: #10B981;
+            --text-primary: #0F172A;
+            --text-secondary: #64748B;
+            --text-inverse: #FFFFFF;
+            --text-on-primary: #FFFFFF;
+            --bg-app: #F8FAFC;
+            --bg-surface: #FFFFFF;
+            --bg-muted: #E2E8F0;
+            --states-success: #10B981;
+            --states-warning: #F59E0B;
+            --states-error: #E74C3C;
+            --shadow-color: #7B8A92;
+            --button-shadow-color: #D98200;
+        }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--bg-app);
+            background-image: linear-gradient(rgba(0,0,0,0.03) 2px, transparent 2px), linear-gradient(90deg, rgba(0,0,0,0.03) 2px, transparent 2px);
+            background-size: 40px 40px;
+            color: var(--text-primary); 
+            overflow: hidden; 
+            position: relative; 
+            transition: background-color 0.5s, background-image 0.5s;
+        }
+       
+        /* ESTILOS PADRÃO (Blocos) */
+        .font-pixel { font-family: 'Press Start 2P', cursive; }
+        .content-card { 
+            background-color: var(--bg-surface); 
+            border: 4px solid #BDC3C7;
+            box-shadow: 8px 8px 0px var(--shadow-color);
+            transition: box-shadow 0.5s, background-color 0.5s, border-color 0.5s, border-radius 0.5s;
+            border-radius: 0;
+        }
+        .main-button { 
+            background-color: var(--brand-secondary); 
+            color: var(--text-primary); 
+            border: 4px solid var(--button-shadow-color);
+            box-shadow: 6px 6px 0px var(--button-shadow-color);
+            transition: all 0.1s ease-out; 
+            font-weight: bold;
+            border-radius: 0;
+        }
+        .main-button:hover { transform: translate(2px, 2px); box-shadow: 4px 4px 0px var(--button-shadow-color); }
+        .main-button:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0px var(--button-shadow-color); }
+       
+        /* Botão Secundário para Cancelar/Voltar */
+        .secondary-button {
+            background-color: var(--bg-muted);
+            color: var(--text-primary);
+            border: 4px solid #BDC3C7;
+            box-shadow: 6px 6px 0px #95A5A6;
+            transition: all 0.1s ease-out;
+            font-weight: bold;
+            border-radius: 0;
+        }
+        .secondary-button:hover { transform: translate(2px, 2px); box-shadow: 4px 4px 0px #95A5A6; }
+        .secondary-button:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0px #95A5A6; }
+
+
+        /* ESTILOS DO TEMA AURORA (Sobrescrevem o padrão) */
+        .theme-aurora .font-pixel { 
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .theme-aurora .content-card {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-radius: 1.5rem; /* 24px */
+        }
+        .theme-aurora .main-button {
+            border-radius: 0.75rem; /* 12px */
+            border: none;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            transform: none;
+            transition: all 0.2s ease-in-out;
+            color: var(--text-inverse); /* Garante texto branco/claro em botões coloridos */
+        }
+        .theme-aurora .main-button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+        }
+         .theme-aurora .main-button:active {
+            transform: scale(0.98);
+        }
+        .theme-aurora .danger-button, .theme-aurora .secondary-button {
+            border-radius: 0.75rem;
+            border: none;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            transform: none;
+            transition: all 0.2s ease-in-out;
+        }
+        .theme-aurora .secondary-button {
+             background-color: var(--bg-muted);
+             color: var(--text-primary);
+        }
+        .theme-aurora .secondary-button:hover { transform: scale(1.03); }
+        .theme-aurora .secondary-button:active { transform: scale(0.98); }
+
+
+        .theme-aurora .score-text {
+            text-shadow: 0px 1px 3px rgba(0,0,0,0.3);
+        }
+
+        .title-text { color: var(--brand-primary); text-shadow: 1px 1px 2px rgba(0,0,0,0.1); transition: color 0.5s; }
+        .score-text { color: var(--brand-secondary); text-shadow: 1px 1px 2px rgba(0,0,0,0.1); transition: color 0.5s; }
+       
+        .danger-button {
+            background-color: var(--states-error);
+            color: var(--text-inverse);
+            border: 4px solid #C0392B;
+            box-shadow: 6px 6px 0px #A93226;
+        }
+        .danger-button:hover { transform: translate(2px, 2px); box-shadow: 4px 4px 0px #A93226; }
+        .danger-button:active { transform: translate(4px, 4px); box-shadow: 2px 2px 0px #A93226; }
+
+        .coin-animation {
+            position: absolute; width: 24px; height: 24px; background: radial-gradient(circle, #fefce8, #facc15, #eab308); border: 2px solid #a16207; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; color: #a16207; box-shadow: 0 0 8px #facc15; z-index: 100; pointer-events: none; animation: jump-and-fall 1s ease-out forwards;
+        }
+        @keyframes jump-and-fall {
+            0% { transform: translate(var(--start-x), var(--start-y)) scale(0); opacity: 1; }
+            20% { transform: translate(calc(var(--start-x) + var(--mid-x)), calc(var(--start-y) - 60px)) scale(1.2); }
+            100% { transform: translate(calc(var(--start-x) + var(--end-x)), calc(var(--start-y) + 100px)) scale(0.5) rotate(360deg); opacity: 0; }
+        }
+        .fade-in { animation: fade-in 0.5s ease-out both; }
+        @keyframes fade-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .task-timer-bar {
+            position: absolute; top: 0; left: 0; height: 100%; 
+            transition: width 1s linear, background-color 0.5s ease; z-index: 1;
+        }
+        .theme-aurora .task-timer-bar {
+            border-radius: 1.5rem;
+        }
+        .task-content { 
+            position: relative; 
+            z-index: 2; 
+        }
+        .task-text-overlay {
+            color: var(--text-inverse); 
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.4);
+        }
+        .task-text-default {
+            color: var(--text-primary);
+        }
+
+        .task-status-icon {
+            /* Position is now handled by flexbox on the parent */
+            width: 28px; height: 28px;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 3; animation: pop-in 0.3s ease-out;
+            border: 3px solid rgba(0,0,0,0.2);
+            border-radius: 99px;
+            flex-shrink: 0; /* Prevents icon from shrinking */
+        }
+        .theme-aurora .task-status-icon {
+            border-color: rgba(255,255,255,0.5);
+            width: 32px; height: 32px;
+        }
+        .task-status-icon svg { fill: white; }
+        .failure-icon { background-color: var(--states-error); }
+        .completion-icon { background-color: var(--states-success); }
+
+        @keyframes pop-in { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+       
+        .timer-ending {
+            animation: pulse-warning 1.2s infinite;
+        }
+        @keyframes pulse-warning {
+            0%, 100% { box-shadow: 0 0 15px var(--states-error); }
+            50% { box-shadow: 0 0 0px transparent; }
+        }
+        .theme-aurora .timer-ending {
+             animation: none;
+             box-shadow: 0 0 15px var(--states-error);
+        }
+
+        .gender-button {
+            border: 4px solid #BDC3C7;
+            background-color: var(--bg-muted);
+            transition: all 0.2s ease-in-out;
+        }
+        .theme-aurora .gender-button {
+            border-radius: 1rem;
+            border-width: 1px;
+        }
+        .gender-button.selected {
+            box-shadow: 4px 4px 0px var(--shadow-color);
+            transform: scale(1.05);
+        }
+        .theme-aurora .gender-button.selected {
+             box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+        }
+        .gender-button.selected.selected-boy {
+            border-color: #3498DB; /* Azul */
+            background-color: #EBF5FB;
+        }
+        .gender-button.selected.selected-girl {
+            border-color: #E91E63; /* Rosa */
+            background-color: #FCF4F7;
+        }
+        .gender-button.selected.selected-girl svg { color: #E91E63; }
+        .gender-button.selected.selected-boy svg { color: #3498DB; }
+        .gender-button svg { color: var(--text-secondary); }
+       
+        .task-controls {
+            display: none;
+            align-items: center;
+            gap: 4px;
+        }
+        .edit-mode .task-controls {
+            display: flex;
+        }
+        .control-btn {
+            background-color: var(--bg-muted);
+            border-radius: 99px;
+            padding: 6px;
+            transition: background-color 0.2s;
+        }
+        .control-btn:hover {
+            background-color: #d4d8d9;
+        }
+        .control-btn svg {
+            width: 18px;
+            height: 18px;
+            color: var(--text-secondary);
+        }
+       
+        .calendar-day {
+            position: relative;
+        }
+        .completed-day::after {
+            content: '★';
+            color: #FFD700;
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            font-size: 16px;
+            text-shadow: 0 0 4px rgba(0,0,0,0.5);
+        }
+        .day-name {
+            font-weight: bold;
+            color: var(--text-secondary);
+        }
+        #calendar-grid .today {
+             background-color: var(--bg-muted);
+             border-radius: 50%;
+        }
+
+        .modal { display: none; }
+        .modal.active { display: flex; }
+
+        .theme-button {
+            border: 4px solid #BDC3C7;
+            background-color: var(--bg-muted);
+            border-radius: 0.5rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .theme-button.selected {
+            border-color: var(--brand-primary);
+            transform: scale(1.05);
+            box-shadow: 4px 4px 0px var(--shadow-color);
+        }
+        .theme-aurora .theme-button.selected {
+             box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+        }
+        .theme-aurora .day-selector {
+            border-radius: 99px;
+            border-width: 1px;
+            border-color: transparent;
+        }
+
+        /* Estilos para Formulários */
+        .form-input {
+            background-color: var(--bg-muted);
+            border-color: #BDC3C7;
+            color: var(--text-primary);
+            border-width: 4px;
+            transition: all 0.2s ease-in-out;
+        }
+        .theme-aurora .form-input {
+            border-width: 1px;
+            border-color: rgba(255, 255, 255, 0.2);
+            border-radius: 0.75rem;
+        }
+        /* Corrigir visibilidade das opções do dropdown no tema Aurora */
+        .theme-aurora select.form-input option {
+            background: rgba(17, 24, 39, 1); /* Cor de fundo escura e opaca */
+            color: #FFFFFF;
+        }
+       
+        .avatar-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            gap: 0.5rem;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 0.5rem;
+            background-color: var(--bg-muted);
+            border-radius: 0.75rem;
+        }
+        .avatar-button {
+            font-size: 2rem;
+            transition: transform 0.2s;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .avatar-button:hover {
+            transform: scale(1.1);
+        }
+        .avatar-button.selected {
+            background-color: var(--brand-secondary);
+            transform: scale(1.15);
+            box-shadow: 0 0 0 3px var(--brand-primary);
+        }
+       
+        /* Estilos para Tooltip de Orientação */
+        #taskTooltip {
+            position: fixed; /* MUDANÇA: 'fixed' para não ser cortado por 'overflow' */
+            background-color: var(--text-primary);
+            color: var(--text-inverse);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: normal;
+            width: max-content;
+            max-width: 250px;
+            white-space: normal;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 100;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .theme-aurora #taskTooltip {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        /* Estilos para o novo título inspirado na imagem */
+        .mission-title {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .mission-title span {
+            display: inline-block; /* Permite transformações como rotação */
+            position: relative;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.25);
+        }
+        /* Efeito de rotação para um visual divertido */
+        .mission-title span:nth-of-type(2) { transform: rotate(3deg); }
+        .mission-title span:nth-of-type(5) { transform: rotate(-4deg); }
+        .mission-title span:nth-of-type(8) { transform: rotate(2deg); }
+        .mission-title span:nth-of-type(11) { transform: rotate(-3deg); }
+
+    </style>
+</head>
+<body class="p-2 sm:p-4 flex items-center justify-center min-h-screen">
+
+    <!-- NOVO: Modal de Seleção de Perfil -->
+    <div id="profileSelectModal" class="modal fixed inset-0 z-50 items-center justify-center p-4">
+        <div class="relative w-full max-w-md p-6 space-y-6 text-center content-card fade-in">
+             <h2 class="mission-title text-3xl sm:text-4xl">
+                <span style="color: #E63946;">M</span><span style="color: #F4A261;">i</span><span style="color: #2A9D8F;">s</span><span style="color: #264653;">s</span><span style="color: #E9C46A;">ã</span><span style="color: #E76F51;">o</span>
+                <span class="mx-1"></span>
+                <span style="color: #E63946;">R</span><span style="color: #F4A261;">o</span><span style="color: #2A9D8F;">t</span><span style="color: #264653;">i</span><span style="color: #E9C46A;">n</span><span style="color: #E76F51;">a</span>
+            </h2>
+            <p style="color: var(--text-secondary);">Quem está se aventurando hoje?</p>
+            <div id="profileList" class="space-y-3 max-h-60 overflow-y-auto p-2 bg-gray-100/50 rounded-lg">
+                <!-- Perfis serão carregados aqui pelo JS -->
+            </div>
+            <button id="showCreateProfileBtn" class="w-full py-3 px-8 text-lg main-button font-pixel">Novo Aventureiro</button>
+        </div>
+    </div>
+   
+    <!-- Modal de Criação de Perfil (antes era profileModal) -->
+    <div id="profileCreateModal" class="modal fixed inset-0 z-50 items-center justify-center p-4">
+        <div class="relative w-full max-w-md p-6 pt-10 space-y-4 text-center content-card fade-in max-h-[95vh] overflow-y-auto">
+            <h2 id="profileCreateTitle" class="mission-title text-3xl sm:text-4xl">
+                <span style="color: #E63946;">M</span><span style="color: #F4A261;">i</span><span style="color: #2A9D8F;">s</span><span style="color: #264653;">s</span><span style="color: #E9C46A;">ã</span><span style="color: #E76F51;">o</span>
+                <span class="mx-1"></span>
+                <span style="color: #E63946;">R</span><span style="color: #F4A261;">o</span><span style="color: #2A9D8F;">t</span><span style="color: #264653;">i</span><span style="color: #E9C46A;">n</span><span style="color: #E76F51;">a</span>
+            </h2>
+            <p style="color: var(--text-secondary);">Crie seu construtor:</p>
+            <form id="profileForm" class="space-y-4">
+                <input id="kidName" type="text" placeholder="Nome do Aventureiro" class="w-full p-3 text-center focus:outline-none transition form-input" required>
+                <select id="kidAgeBracket" class="w-full p-3 text-center focus:outline-none transition form-input" required>
+                    <option value="" disabled selected>Fase Escolar</option>
+                    <option value="infantil">Educação Infantil (3 a 5 anos)</option>
+                    <option value="fund1">Ensino Fundamental I (6 a 8 anos)</option>
+                    <option value="fund2">Ensino Fundamental I (9 a 12 anos)</option>
+                </select>
+                <select id="kidSchoolShift" class="w-full p-3 text-center focus:outline-none transition form-input" required>
+                    <option value="" disabled selected>Turno Escolar</option>
+                    <option value="manha">Manhã</option>
+                    <option value="tarde">Tarde</option>
+                    <option value="integral">Integral</option>
+                </select>
+               
+                <p style="color: var(--text-secondary);">Escolha o gênero e o avatar:</p>
+                <div class="grid grid-cols-2 gap-4">
+                    <button type="button" class="gender-button p-4 flex flex-col items-center gap-2" data-gender="boy">
+                         <span class="text-3xl">👦</span>
+                        <span class="font-bold">Menino</span>
+                    </button>
+                    <button type="button" class="gender-button p-4 flex flex-col items-center gap-2" data-gender="girl">
+                         <span class="text-3xl">👧</span>
+                        <span class="font-bold">Menina</span>
+                    </button>
+                </div>
+               
+                <div id="avatar-selection-boy" class="hidden">
+                    <div class="avatar-selector-grid"></div>
+                </div>
+                <div id="avatar-selection-girl" class="hidden">
+                    <div class="avatar-selector-grid"></div>
+                </div>
+
+                <input type="hidden" id="kidGender">
+                <input type="hidden" id="kidAvatar">
+               
+                <p id="profileError" class="text-red-500 font-bold h-4 text-sm"></p>
+
+                <div class="flex gap-4 pt-2">
+                    <button type="button" id="cancelCreateProfileBtn" class="w-full secondary-button py-3 px-8 text-lg font-pixel">Voltar</button>
+                    <button type="submit" class="w-full main-button py-3 px-8 text-lg font-pixel">Construir!</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <main id="mainApp" class="w-full max-w-5xl h-full sm:h-auto sm:max-h-[95vh] p-4 sm:p-6 flex-col hidden content-card">
+        <header class="flex flex-col sm:flex-row justify-between items-center text-center sm:text-left pb-4 border-b-4 shrink-0" style="border-color: #BDC3C7;">
+             <div class="flex items-center gap-2 sm:gap-4">
+                 <div id="user-profile" class="flex items-center gap-3">
+                     <div id="mainAvatar" class="text-4xl"></div>
+                     <div>
+                         <h1 id="mainTitle" class="mission-title text-3xl sm:text-4xl -mb-1">
+                            <span style="color: #E63946;">M</span><span style="color: #F4A261;">i</span><span style="color: #2A9D8F;">s</span><span style="color: #264653;">s</span><span style="color: #E9C46A;">ã</span><span style="color: #E76F51;">o</span>
+                            <span class="mx-1"></span>
+                            <span style="color: #E63946;">R</span><span style="color: #F4A261;">o</span><span style="color: #2A9D8F;">t</span><span style="color: #264653;">i</span><span style="color: #E9C46A;">n</span><span style="color: #E76F51;">a</span>
+                         </h1>
+                         <span id="kidNameDisplay" class="text-sm font-bold" style="color: var(--text-secondary)"></span>
+                     </div>
+                 </div>
+             </div>
+             <div class="text-center sm:text-right mt-4 sm:mt-0">
+                  <div class="font-pixel text-base sm:text-lg score-text">PONTOS</div>
+                  <div id="totalScore" class="text-3xl sm:text-5xl font-bold score-text">0</div>
+             </div>
+        </header>
+         <div class="flex items-center justify-between my-4 sm:my-5 shrink-0">
+             <div class="flex flex-wrap justify-center gap-1">
+                 <button data-day="seg" class="day-selector w-8 h-8 text-xs sm:w-10 sm:h-10 sm:text-base font-bold transition-all duration-200 border-2 border-gray-400">S</button>
+                 <button data-day="ter" class="day-selector w-8 h-8 text-xs sm:w-10 sm:h-10 sm:text-base font-bold transition-all duration-200 border-2 border-gray-400">T</button>
+                 <button data-day="qua" class="day-selector w-8 h-8 text-xs sm:w-10 sm:h-10 sm:text-base font-bold transition-all duration-200 border-2 border-gray-400">Q</button>
+                 <button data-day="qui" class="day-selector w-8 h-8 text-xs sm:w-10 sm:h-10 sm:text-base font-bold transition-all duration-200 border-2 border-gray-400">Q</button>
+                 <button data-day="sex" class="day-selector w-8 h-8 text-xs sm:w-10 sm:h-10 sm:text-base font-bold transition-all duration-200 border-2 border-gray-400">S</button>
+                 <button data-day="sab" class="day-selector w-8 h-8 text-xs sm:w-10 sm:h-10 sm:text-base font-bold transition-all duration-200 border-2 border-gray-400">S</button>
+                 <button data-day="dom" class="day-selector w-8 h-8 text-xs sm:w-10 sm:h-10 sm:text-base font-bold transition-all duration-200 border-2 border-gray-400">D</button>
+             </div>
+             <div class="flex items-center gap-2">
+                 <button id="toggleEditModeBtn" class="p-2 transition-transform hover:scale-110">
+                      <svg id="lockIcon" class="w-7 h-7 sm:w-8 sm:h-8" style="color: var(--text-secondary);" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                      <svg id="unlockIcon" class="w-7 h-7 sm:w-8 sm:h-8 hidden" style="color: var(--brand-primary);" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" /></svg>
+                 </button>
+                 <button id="toggleMuteBtn" class="p-2 transition-transform hover:scale-110">
+                   <svg id="volumeOnIcon" class="w-7 h-7 sm:w-8 sm:h-8" style="color: var(--text-secondary);" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                   <svg id="volumeOffIcon" class="w-7 h-7 sm:w-8 sm:h-8 hidden" style="color: var(--text-secondary);" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" clip-rule="evenodd" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l-2-2m0 0l-2-2m2 2l2-2m-2 2l2 2" /></svg>
+                 </button>
+                 <button id="openCalendarBtn" class="p-2 transition-transform hover:scale-110">
+                      <svg class="w-7 h-7 sm:w-8 sm:h-8" style="color: var(--text-secondary);" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                 </button>
+                 <button id="openSettingsBtn" class="p-2 transition-transform hover:scale-110">
+                      <svg class="w-7 h-7 sm:w-8 sm:h-8" style="color: var(--text-secondary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                 </button>
+             </div>
+        </div>
+        <!-- FIX: Adicionado min-h-0 para garantir que o scroll funcione em flex containers -->
+        <div id="taskList" class="flex-grow space-y-3 overflow-y-auto pr-2 py-2 sm:py-4 min-h-0"></div>
+        <div class="mt-auto pt-4 text-center shrink-0">
+            <button id="openModalBtn" class="py-3 px-8 text-base sm:py-3 sm:px-8 sm:text-lg main-button flex items-center justify-center mx-auto font-pixel">
+                 <span class="text-2xl mr-2">+</span> Nova Missão
+            </button>
+        </div>
+    </main>
+
+    <div id="addTaskModal" class="modal fixed inset-0 z-50 items-center justify-center p-4">
+        <div class="w-full max-w-md p-6 sm:p-8 content-card fade-in max-h-[95vh] overflow-y-auto">
+            <h2 id="modalTitle" class="font-pixel text-xl sm:text-3xl mb-6 text-center title-text">Criar Missão</h2>
+             <form id="addTaskForm" class="space-y-4">
+                 <div>
+                     <label for="taskNameInput" class="block text-sm font-bold text-left mb-1" style="color: var(--text-secondary);">Nome da Missão</label>
+                     <input id="taskNameInput" type="text" placeholder="Ex: Arrumar o quarto" class="w-full p-3 focus:outline-none transition form-input" required>
+                 </div>
+                 <div>
+                     <label for="taskOrientationInput" class="block text-sm font-bold text-left mb-1" style="color: var(--text-secondary);">Orientações (opcional)</label>
+                     <textarea id="taskOrientationInput" placeholder="Ex: Guardar brinquedos, arrumar a cama" class="w-full p-3 focus:outline-none transition form-input" rows="2"></textarea>
+                 </div>
+                 <div class="grid grid-cols-2 gap-4">
+                     <div>
+                         <label for="taskPointsInput" class="block text-sm font-bold text-left mb-1" style="color: var(--text-secondary);">Pontos</label>
+                         <input id="taskPointsInput" type="number" placeholder="Ex: 10" class="w-full p-3 focus:outline-none transition form-input" required>
+                     </div>
+                     <div>
+                         <label for="taskDurationInput" class="block text-sm font-bold text-left mb-1" style="color: var(--text-secondary);">Duração (min)</label>
+                         <input id="taskDurationInput" type="number" placeholder="Ex: 15" class="w-full p-3 focus:outline-none transition form-input" required>
+                     </div>
+                 </div>
+                  <div class="flex flex-col sm:flex-row gap-4">
+                      <select id="taskDayInput" class="w-full p-3 focus:outline-none transition form-input">
+                          <option value="seg">Segunda</option><option value="ter">Terça</option><option value="qua">Quarta</option><option value="qui">Quinta</option><option value="sex">Sexta</option><option value="sab">Sábado</option><option value="dom">Domingo</option>
+                      </select>
+                      <input id="taskTimeInput" type="time" class="w-full p-3 focus:outline-none transition form-input" required>
+                  </div>
+                 <div class="flex items-center pt-2">
+                      <input id="isBonusInput" type="checkbox" class="h-5 w-5" style="color: var(--accent); background-color: var(--bg-muted); border-color: transparent;">
+                      <label for="isBonusInput" class="ml-3" style="color: var(--text-secondary);">Missão Bônus? <span class="text-xs font-normal">(vale o dobro de pontos)</span></label>
+                 </div>
+                 <div class="flex justify-end gap-4 pt-4">
+                      <button type="button" id="closeModalBtn" class="secondary-button px-6 py-2 font-bold">Cancelar</button>
+                      <button type="submit" id="modalSubmitBtn" class="main-button px-6 py-2 font-bold">Salvar</button>
+                 </div>
+             </form>
+        </div>
+    </div>
+   
+    <div id="rewardModal" class="modal fixed inset-0 z-50 items-center justify-center p-4">
+        <div class="w-full max-w-md p-6 space-y-4 text-center content-card fade-in max-h-[95vh] overflow-y-auto">
+            <h2 id="rewardTitle" class="font-pixel text-3xl sm:text-5xl score-text">TESOURO!</h2>
+            <p id="rewardMessage" class="text-lg sm:text-xl" style="color: var(--text-secondary);">Todas as missões do dia foram concluídas!</p>
+            <div id="chest-container" class="relative w-48 h-48 sm:w-64 sm:h-64 mx-auto cursor-pointer group">
+                 <svg viewBox="0 0 64 64" class="w-full h-full"><path fill="#795548" d="M8 56V32h48v24z"/><path fill="#A1887F" d="M4 32h56v4H4z"/><path fill="#D2691E" d="M12 32c0-16 40-16 40 0z"/><path fill="#FFC107" d="M28 36h8v12h-8z"/></svg>
+            </div>
+             <button id="closeRewardBtn" class="mt-8 py-3 px-8 text-lg transition-transform transform hover:scale-105 main-button font-pixel">Coletar!</button>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="modal fixed inset-0 z-50 items-center justify-center p-4">
+        <div class="w-full max-w-md p-6 space-y-4 text-center content-card fade-in max-h-[95vh] overflow-y-auto">
+            <h2 class="font-pixel text-xl sm:text-3xl title-text">Opções</h2>
+            
+            <!-- Conteúdo das Configurações -->
+            <div id="settings-default">
+                 <p class="mb-4" style="color: var(--text-secondary);">O que você gostaria de fazer?</p>
+                 <div class="space-y-3">
+                    <button id="switchProfileBtn" class="w-full py-3 px-8 text-lg secondary-button font-pixel">Trocar de Perfil</button>
+                    <button id="deleteProfileBtn" class="w-full py-3 px-8 text-lg danger-button font-pixel">Apagar Perfil Atual</button>
+                 </div>
+            </div>
+
+             <!-- Confirmação para Apagar Perfil -->
+             <div id="settings-confirm-delete" class="hidden">
+                 <p class="mb-6 font-bold" style="color: var(--states-error);">Tem certeza? O perfil de <span id="profileNameToDelete" class="underline"></span> e todo o seu progresso serão apagados para sempre!</p>
+                 <div class="flex gap-4">
+                     <button id="confirmDeleteBtn" class="w-full py-3 px-8 text-lg danger-button font-pixel">Sim, Apagar!</button>
+                     <button id="cancelDeleteBtn" class="w-full py-3 px-8 text-lg secondary-button font-pixel">Cancelar</button>
+                 </div>
+            </div>
+           
+            <h3 class="font-pixel text-lg title-text mt-6 mb-2">Tema Visual</h3>
+            <div id="themeSelector" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                 <button class="theme-button p-2 border-4" data-theme="aurora">
+                     <div class="w-full h-12 flex items-center justify-center rounded" style="background-image: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);">
+                          <div class="w-4 h-4 rounded-full" style="background-color: #FFFFFF;"></div>
+                          <div class="w-4 h-4 rounded-full" style="background-color: #a3e63e;"></div>
+                     </div>
+                     <span class="text-xs font-bold mt-1 block">Aurora</span>
+                 </button>
+                 <button class="theme-button p-2 border-4" data-theme="infantil">
+                     <div class="w-full h-12 flex items-center justify-center" style="background-color: #F0F8FF;">
+                         <div class="w-4 h-4 rounded-full" style="background-color: #56B4E9;"></div>
+                         <div class="w-4 h-4 rounded-full" style="background-color: #F0E442;"></div>
+                         <div class="w-4 h-4 rounded-full" style="background-color: #009E73;"></div>
+                     </div>
+                     <span class="text-xs font-bold mt-1 block">Infantil</span>
+                 </button>
+                 <button class="theme-button p-2 border-4" data-theme="fund1">
+                      <div class="w-full h-12 flex items-center justify-center" style="background-color: #F8FAFC;">
+                          <div class="w-4 h-4 rounded-full" style="background-color: #0072B2;"></div>
+                          <div class="w-4 h-4 rounded-full" style="background-color: #F59E0B;"></div>
+                          <div class="w-4 h-4 rounded-full" style="background-color: #10B981;"></div>
+                      </div>
+                     <span class="text-xs font-bold mt-1 block">Padrão</span>
+                 </button>
+                 <button class="theme-button p-2 border-4" data-theme="fund2">
+                     <div class="w-full h-12 flex items-center justify-center" style="background-color: #E5E7EB;">
+                         <div class="w-4 h-4 rounded-full" style="background-color: #6D28D9;"></div>
+                         <div class="w-4 h-4 rounded-full" style="background-color: #14B8A6;"></div>
+                         <div class="w-4 h-4 rounded-full" style="background-color: #F43F5E;"></div>
+                     </div>
+                     <span class="text-xs font-bold mt-1 block">Avançado</span>
+                 </button>
+            </div>
+           
+             <button id="closeSettingsBtn" class="mt-8 text-sm" style="color: var(--text-secondary);">Fechar</button>
+        </div>
+    </div>
+
+    <div id="calendarModal" class="modal fixed inset-0 z-50 items-center justify-center p-4">
+        <div class="w-full max-w-md p-6 space-y-4 text-center content-card fade-in">
+            <h2 class="font-pixel text-xl sm:text-3xl title-text">Calendário de Conquistas</h2>
+            <div id="calendar-container" class="mt-4 flex flex-col items-center">
+                <div id="calendar-header" class="flex items-center justify-between mb-4 w-full max-w-xs">
+                    <button id="prevMonthBtn" class="p-2 font-bold text-xl hover:bg-gray-200 rounded-full">&lt;</button>
+                    <h3 id="monthYear" class="font-bold text-lg"></h3>
+                    <button id="nextMonthBtn" class="p-2 font-bold text-xl hover:bg-gray-200 rounded-full">&gt;</button>
+                </div>
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1 text-center w-full max-w-xs">
+                    <!-- Calendar days will be generated by JS -->
+                </div>
+            </div>
+            <button id="closeCalendarBtn" class="mt-8 text-sm" style="color: var(--text-secondary);">Fechar</button>
+        </div>
+    </div>
+   
+    <!-- Generic Confirmation Modal -->
+    <div id="confirmModal" class="modal fixed inset-0 z-50 items-center justify-center p-4">
+        <div class="w-full max-w-sm p-6 space-y-4 text-center content-card fade-in">
+            <h2 id="confirmTitle" class="font-pixel text-xl sm:text-2xl" style="color: var(--states-error);">Atenção</h2>
+            <p id="confirmMessage" class="text-base" style="color: var(--text-secondary);"></p>
+            <div class="flex gap-4 pt-4">
+                <button id="confirmCancelBtn" class="w-full py-3 px-8 text-lg secondary-button font-pixel">Cancelar</button>
+                <button id="confirmOkBtn" class="w-full py-3 px-8 text-lg danger-button font-pixel">Apagar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tooltip Element (moved to body) -->
+    <div id="taskTooltip"></div>
+
+    <script>
+    // --- REFACTORED SCRIPT WITH PROFILE MANAGEMENT ---
+    
+    // Configuration object for themes for easier management
+    const THEMES = {
+        'aurora-boy': {
+            isAurora: true,
+            backgroundImage: 'linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #22d3ee 100%)',
+            vars: {
+                '--brand-primary': '#1e40af', '--brand-secondary': '#06b6d4', '--accent': '#a3e63e', '--text-primary': '#1e293b', '--text-secondary': 'rgba(51, 65, 85, 0.8)', '--text-inverse': '#FFFFFF', '--text-on-primary': '#FFFFFF', '--bg-app': '#1e3a8a', '--bg-surface': 'rgba(255, 255, 255, 0.9)', '--bg-muted': 'rgba(255, 255, 255, 0.4)', '--states-success': '#4ade80', '--states-warning': '#facc15', '--states-error': '#f87171', '--shadow-color': 'rgba(0,0,0,0.2)'
+            }
+        },
+        'aurora-girl': {
+            isAurora: true,
+            backgroundImage: 'linear-gradient(135deg, #7e22ce 0%, #be185d 50%, #f472b6 100%)',
+            vars: {
+                '--brand-primary': '#9d174d', '--brand-secondary': '#e11d48', '--accent': '#a7f3d0', '--text-primary': '#1e293b', '--text-secondary': 'rgba(51, 65, 85, 0.8)', '--text-inverse': '#FFFFFF', '--text-on-primary': '#FFFFFF', '--bg-app': '#7e22ce', '--bg-surface': 'rgba(255, 255, 255, 0.9)', '--bg-muted': 'rgba(255, 255, 255, 0.4)', '--states-success': '#4ade80', '--states-warning': '#facc15', '--states-error': '#f87171', '--shadow-color': 'rgba(0,0,0,0.2)'
+            }
+        },
+        'infantil': {
+            isAurora: false,
+            vars: { '--brand-primary': '#56B4E9', '--brand-secondary': '#ca8a04', '--accent': '#009E73', '--button-shadow-color': '#E69F00', '--states-error': '#D55E00', '--text-primary': '#0072B2', '--text-on-primary': '#FFFFFF', '--bg-app': '#F0F8FF', '--shadow-color': '#CC79A7' }
+        },
+        'fund1': {
+            isAurora: false,
+            vars: { '--brand-primary': '#0072B2', '--brand-secondary': '#d97706', '--accent': '#10B981', '--button-shadow-color': '#D98200', '--text-primary': '#0F172A', '--text-on-primary': '#FFFFFF', '--bg-app': '#F8FAFC', '--shadow-color': '#7B8A92' }
+        },
+        'fund2': {
+            isAurora: false,
+            vars: { '--brand-primary': '#6D28D9', '--brand-secondary': '#0f766e', '--accent': '#F43F5E', '--button-shadow-color': '#0F766E', '--text-primary': '#111827', '--text-on-primary': '#FFFFFF', '--bg-app': '#E5E7EB', '--shadow-color': '#0B0F19' }
+        }
+    };
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Element Caching ---
+        const mainApp = document.getElementById('mainApp');
+        const profileSelectModal = document.getElementById('profileSelectModal');
+        const profileCreateModal = document.getElementById('profileCreateModal');
+        const profileForm = document.getElementById('profileForm');
+        const profileErrorEl = document.getElementById('profileError');
+        const profileListEl = document.getElementById('profileList');
+        const showCreateProfileBtn = document.getElementById('showCreateProfileBtn');
+        const cancelCreateProfileBtn = document.getElementById('cancelCreateProfileBtn');
+        const taskListEl = document.getElementById('taskList');
+        const totalScoreEl = document.getElementById('totalScore');
+        const daySelectors = document.querySelectorAll('.day-selector');
+        const addTaskModal = document.getElementById('addTaskModal');
+        const openModalBtn = document.getElementById('openModalBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const addTaskForm = document.getElementById('addTaskForm');
+        const rewardModal = document.getElementById('rewardModal');
+        const chestContainer = document.getElementById('chest-container');
+        const closeRewardBtn = document.getElementById('closeRewardBtn');
+        const settingsModal = document.getElementById('settingsModal');
+        const openSettingsBtn = document.getElementById('openSettingsBtn');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const switchProfileBtn = document.getElementById('switchProfileBtn');
+        const deleteProfileBtn = document.getElementById('deleteProfileBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const settingsDefault = document.getElementById('settings-default');
+        const settingsConfirmDelete = document.getElementById('settings-confirm-delete');
+        const profileNameToDeleteEl = document.getElementById('profileNameToDelete');
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmMessage = document.getElementById('confirmMessage');
+        const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+        const confirmOkBtn = document.getElementById('confirmOkBtn');
+        const kidGenderInput = document.getElementById('kidGender');
+        const kidAvatarInput = document.getElementById('kidAvatar');
+        const genderButtons = document.querySelectorAll('.gender-button');
+        const toggleEditModeBtn = document.getElementById('toggleEditModeBtn');
+        const lockIcon = document.getElementById('lockIcon');
+        const unlockIcon = document.getElementById('unlockIcon');
+        const calendarModal = document.getElementById('calendarModal');
+        const openCalendarBtn = document.getElementById('openCalendarBtn');
+        const closeCalendarBtn = document.getElementById('closeCalendarBtn');
+        const prevMonthBtn = document.getElementById('prevMonthBtn');
+        const nextMonthBtn = document.getElementById('nextMonthBtn');
+        const monthYearEl = document.getElementById('monthYear');
+        const calendarGrid = document.getElementById('calendar-grid');
+        const themeSelector = document.getElementById('themeSelector');
+        const mainAvatarEl = document.getElementById('mainAvatar');
+        const kidNameDisplayEl = document.getElementById('kidNameDisplay');
+        const toggleMuteBtn = document.getElementById('toggleMuteBtn');
+        const volumeOnIcon = document.getElementById('volumeOnIcon');
+        const volumeOffIcon = document.getElementById('volumeOffIcon');
+        const taskTooltip = document.getElementById('taskTooltip');
+       
+        // --- State Variables ---
+        let tasks = [];
+        let profiles = [];
+        let activeProfile = null;
+        let timerInterval = null;
+        let isEditMode = false;
+        let isMuted = localStorage.getItem('isMuted') === 'true';
+        const dayMap = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
+        let currentDay = dayMap[new Date().getDay()];
+        let currentCalendarDate = new Date();
+
+        // --- Data & Constants ---
+        const boyAvatars = ['👦🏻', '👦🏼', '👦🏽', '👦🏾', '👦🏿', '👨🏻‍🦱', '👨🏼‍🦱', '👨🏽‍🦱', '👨🏾‍🦱', '👨🏿‍🦱', '👨🏻‍🦰', '👨🏼‍🦰', '👨🏽‍🦰', '👨🏾‍🦰', '👨🏿‍🦰'];
+        const girlAvatars = ['👧🏻', '👧🏼', '👧🏽', '👧🏾', '👧🏿', '👩🏻‍🦱', '👩🏼‍🦱', '👩🏽‍🦱', '👩🏾‍🦱', '👩🏿‍🦱', '👩🏻‍🦰', '👩🏼‍🦰', '👩🏽‍🦰', '👩🏾‍🦰', '👩🏿‍🦰'];
+        const defaultTasks = {
+            infantil_manha: [ { name: 'Acordar', time: '07:30', duration: 600, points: 5, orientation: 'Ir ao banheiro; dar descarga; lavar e secar as mãos.' }, { name: 'Trocar de roupa', time: '07:40', duration: 600, points: 10, orientation: 'Dobrar pijama e colocar no cesto/gaveta.' }, { name: 'Arrumar a cama (c/ ajuda)', time: '07:50', duration: 600, points: 10, orientation: 'Esticar lençol; posicionar travesseiro; dobrar coberta.' }, { name: 'Higiene', time: '08:00', duration: 900, points: 10, orientation: 'Lavar rosto, escovar dentes, pentear cabelo. Guardar tudo.' }, { name: 'Café da manhã', time: '08:15', duration: 900, points: 5, orientation: 'Levar prato/copo à pia; limpar a mesa; beber água.' }, { name: 'Escola', time: '08:30', duration: 12600, points: 20, orientation: 'Ao final: colocar recados na agenda; guardar lancheira.' }, { name: 'Almoço', time: '12:30', duration: 1800, points: 5, orientation: 'Levar louça à pia; limpar a mesa; escovar os dentes.' }, { name: 'Cochilo/descanso', time: '13:00', duration: 3600, points: 10, orientation: 'Dobrar cobertor; guardar travesseiro; beber água.' }, { name: 'Brincar', time: '14:00', duration: 3600, points: 15, orientation: 'Juntar peças; guardar no baú; conferir chão/sofá.' }, { name: 'Lanche da tarde', time: '15:00', duration: 1800, points: 5, orientation: 'Louça na pia; limpar a mesa.' }, { name: 'Tarefa leve', time: '15:30', duration: 1800, points: 10, orientation: 'Regar plantas, levar guardanapos, alimentar pet. Lavar as mãos depois.' }, { name: 'Brincadeira ao ar livre', time: '16:00', duration: 3600, points: 20, orientation: 'Guardar bola/bicicleta; lavar mãos; beber água.' }, { name: 'Banho', time: '17:00', duration: 5400, points: 10, orientation: 'Fechar registro; pendurar toalha; roupa suja no cesto; secar respingos.' }, { name: 'Jantar', time: '18:30', duration: 1800, points: 5, orientation: 'Louça na pia; limpar a mesa; escovar os dentes.' }, { name: 'História/música calma', time: '19:00', duration: 3600, points: 15, orientation: 'Guardar livro/brinquedo; luz do quarto mais baixa.' }, { name: 'Higiene noturna (xixi; pijama)', time: '20:00', duration: 1800, points: 10, orientation: 'Deixar banheiro em ordem; lavar e secar as mãos.' }, { name: 'Dormir', time: '20:30', duration: 900, points: 5, orientation: 'Apagar a luz; garrafinha de água ao alcance.' } ],
+            infantil_tarde: [ { name: 'Acordar e higiene matinal', time: '07:30', duration: 900, points: 10, orientation: 'Ir ao banheiro; lavar e secar as mãos.' }, { name: 'Café da manhã', time: '07:45', duration: 1500, points: 5, orientation: 'Louça na pia; limpar a mesa.' }, { name: 'Brincar/estimulação', time: '08:10', duration: 3000, points: 15, orientation: 'Guardar materiais; lavar mãos se sujou tinta/massinha.' }, { name: 'Lanche da manhã', time: '09:00', duration: 1200, points: 5, orientation: 'Louça na pia.' }, { name: 'Atividade ao ar livre', time: '09:20', duration: 3000, points: 20, orientation: 'Guardar brinquedos externos; lavar mãos; beber água.' }, { name: 'Tarefa leve', time: '10:10', duration: 4800, points: 10, orientation: 'Regar plantas/alimentar pet c/ supervisão. Lavar as mãos.' }, { name: 'Almoço', time: '11:30', duration: 2700, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Preparar ida à escola', time: '12:15', duration: 2700, points: 10, orientation: 'Colocar lanche na lancheira; garrafinha cheia; conferir agenda.' }, { name: 'Escola', time: '13:00', duration: 14400, points: 20, orientation: 'Ao final: guardar lancheira e recados na mochila.' }, { name: 'Banho', time: '17:20', duration: 2400, points: 10, orientation: 'Pendurar toalha; roupa no cesto; fechar box; secar respingos.' }, { name: 'Lanche da tarde', time: '18:00', duration: 1800, points: 5, orientation: 'Louça na pia.' }, { name: 'Atividade calma em família', time: '18:30', duration: 1800, points: 15, orientation: 'Guardar livro/jogo.' }, { name: 'Jantar', time: '19:00', duration: 2400, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Higiene noturna e pijama', time: '19:40', duration: 1800, points: 10, orientation: 'Banheiro em ordem; lavar mãos.' }, { name: 'História', time: '20:10', duration: 1200, points: 15, orientation: 'Guardar livro.' }, { name: 'Dormir', time: '20:30', duration: 900, points: 5, orientation: 'Apagar luz.' } ],
+            infantil_integral: [ { name: 'Acordar e higiene', time: '07:30', duration: 900, points: 10, orientation: 'Ir ao banheiro; lavar e secar as mãos.' }, { name: 'Café da manhã', time: '07:45', duration: 900, points: 5, orientation: 'Louça na pia; limpar a mesa.' }, { name: 'Escola', time: '08:00', duration: 32400, points: 20, orientation: 'Ao sair: conferir agenda; guardar lancheira; checar casaco/garrafinha.' }, { name: 'Chegar em casa e banho', time: '17:20', duration: 2400, points: 10, orientation: 'Pendurar toalha; roupa no cesto; secar respingos.' }, { name: 'Atividade tranquila', time: '18:00', duration: 3600, points: 15, orientation: 'Guardar materiais.' }, { name: 'Jantar', time: '19:00', duration: 2400, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Higiene noturna e pijama', time: '19:40', duration: 1800, points: 10, orientation: 'Banheiro em ordem; lavar mãos.' }, { name: 'História', time: '20:10', duration: 1200, points: 15, orientation: 'Guardar livro.' }, { name: 'Dormir', time: '20:30', duration: 900, points: 5, orientation: 'Apagar luz.' } ],
+            fund1_manha: [ { name: 'Acordar', time: '07:00', duration: 300, points: 5, orientation: 'Banheiro; lavar e secar as mãos.' }, { name: 'Vestir uniforme', time: '07:05', duration: 600, points: 10, orientation: 'Pijama no cesto; conferir se a roupa está adequada ao clima.' }, { name: 'Arrumar cama', time: '07:15', duration: 300, points: 10, orientation: 'Esticar lençol; travesseiro no lugar; chão livre.' }, { name: 'Higiene', time: '07:20', duration: 900, points: 10, orientation: 'Enxaguar pia; guardar escova/pasta; toalha pendurada.' }, { name: 'Café da manhã', time: '07:35', duration: 900, points: 5, orientation: 'Louça na pia; mesa limpa; garrafinha cheia.' }, { name: 'Tarefa rápida', time: '07:50', duration: 600, points: 10, orientation: 'Levar lixo do banheiro/trocar saco. Lavar mãos.' }, { name: 'Escola', time: '08:00', duration: 14400, points: 20, orientation: 'Marcar lições na agenda; guardar materiais.' }, { name: 'Almoço', time: '12:30', duration: 1800, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Descanso breve (15 min)', time: '13:00', duration: 1800, points: 10, orientation: 'Guardar livro/objeto; beber água.' }, { name: 'Lição de casa', time: '13:30', duration: 5400, points: 20, orientation: 'Conferir tarefas concluídas; guardar materiais; mesa limpa.' }, { name: 'Lanche da tarde', time: '15:00', duration: 1200, points: 5, orientation: 'Louça na pia; lavar mãos.' }, { name: 'Responsabilidade leve', time: '15:20', duration: 2400, points: 15, orientation: 'Regar plantas; alimentar pet; correspondência. Lavar mãos.' }, { name: 'Brincadeira livre', time: '16:00', duration: 3600, points: 15, orientation: 'Guardar brinquedos; conferir chão/mesa.' }, { name: 'Atividade física', time: '17:00', duration: 2400, points: 20, orientation: 'Guardar equipamento; beber água; alongar rápido.' }, { name: 'Banho', time: '17:40', duration: 1800, points: 10, orientation: 'Pendurar toalha; roupa no cesto; secar respingos.' }, { name: 'Tempo de tela (até 40 min)', time: '18:10', duration: 3000, points: 10, orientation: 'Desligar; guardar controle; colocar para carregar.' }, { name: 'Jantar', time: '19:00', duration: 1800, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Preparar o dia seguinte', time: '19:30', duration: 1800, points: 15, orientation: 'Mochila pronta; roupa separada; conferir previsão do tempo.' }, { name: 'Leitura/tempo em família', time: '20:00', duration: 1800, points: 15, orientation: 'Guardar livros/jogos.' }, { name: 'Higiene noturna e pijama', time: '20:30', duration: 1800, points: 10, orientation: 'Banheiro em ordem; lavar e secar mãos.' }, { name: 'Dormir', time: '21:00', duration: 900, points: 5, orientation: 'Apagar luz; garrafinha de água no criado-mudo.' } ],
+            fund1_tarde: [ { name: 'Acordar e higiene', time: '07:20', duration: 900, points: 10, orientation: 'Banheiro; lavar e secar as mãos.' }, { name: 'Café da manhã', time: '07:35', duration: 1500, points: 5, orientation: 'Louça na pia; mesa limpa.' }, { name: 'Lição de casa/Leitura', time: '08:00', duration: 3600, points: 20, orientation: 'Marcar concluído; guardar materiais; mesa limpa.' }, { name: 'Lanche da manhã', time: '09:00', duration: 1200, points: 5, orientation: 'Louça na pia.' }, { name: 'Atividade física', time: '09:20', duration: 3000, points: 20, orientation: 'Guardar equipamento; beber água.' }, { name: 'Tarefa doméstica', time: '10:10', duration: 4800, points: 15, orientation: 'Arrumar quarto/organizar prateleira. Lavar mãos.' }, { name: 'Almoço', time: '11:30', duration: 2700, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Preparar mochila/lancheira', time: '12:15', duration: 2700, points: 10, orientation: 'Garrafinha cheia; conferir agenda; estojo completo.' }, { name: 'Escola', time: '13:00', duration: 16200, points: 20, orientation: 'Guardar lancheira; verificar recados.' }, { name: 'Banho', time: '18:00', duration: 1800, points: 10, orientation: 'Toalha pendurada; roupa no cesto; secar respingos.' }, { name: 'Jantar', time: '18:30', duration: 1800, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Tempo em família/calma', time: '19:00', duration: 5400, points: 15, orientation: 'Guardar jogos/livros.' }, { name: 'Higiene noturna e pijama', time: '20:30', duration: 1800, points: 10, orientation: 'Banheiro em ordem.' }, { name: 'Dormir', time: '21:00', duration: 900, points: 5, orientation: 'Apagar luz.' } ],
+            fund1_integral: [ { name: 'Acordar e higiene', time: '07:00', duration: 900, points: 10, orientation: 'Banheiro; lavar e secar as mãos.' }, { name: 'Café da manhã', time: '07:15', duration: 900, points: 5, orientation: 'Louça na pia; mesa limpa.' }, { name: 'Escola', time: '08:00', duration: 34200, points: 20, orientation: 'Ao sair: conferir agenda; guardar lancheira; checar casaco/garrafinha.' }, { name: 'Chegar em casa e banho', time: '18:00', duration: 1800, points: 10, orientation: 'Pendurar toalha; roupa no cesto; secar respingos.' }, { name: 'Jantar', time: '18:30', duration: 1800, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Leitura/tempo em família', time: '19:00', duration: 5400, points: 15, orientation: 'Guardar materiais.' }, { name: 'Higiene noturna e pijama', time: '20:30', duration: 1800, points: 10, orientation: 'Banheiro em ordem.' }, { name: 'Dormir', time: '21:00', duration: 900, points: 5, orientation: 'Apagar luz.' } ],
+            fund2_manha: [ { name: 'Acordar', time: '06:50', duration: 300, points: 5, orientation: 'Banheiro; lavar rosto e mãos.' }, { name: 'Vestir uniforme', time: '06:55', duration: 600, points: 10, orientation: 'Pijama no cesto; verificar previsão e ajustar casaco.' }, { name: 'Arrumar cama e quarto', time: '07:05', duration: 600, points: 15, orientation: 'Esticar roupa de cama; organizar mesa; lixo no lixo.' }, { name: 'Higiene', time: '07:15', duration: 900, points: 10, orientation: 'Enxaguar pia; guardar itens; toalha pendurada.' }, { name: 'Café da manhã', time: '07:30', duration: 900, points: 5, orientation: 'Louça na pia; mesa limpa; garrafinha cheia.' }, { name: 'Tarefas rápidas', time: '07:45', duration: 900, points: 10, orientation: 'Trocar água do pet; recolher lixo. Lavar mãos.' }, { name: 'Escola', time: '08:00', duration: 16200, points: 20, orientation: 'Anotar lição/provas; manter carteira organizada.' }, { name: 'Almoço', time: '13:00', duration: 1800, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Descanso breve (15 min)', time: '13:30', duration: 1800, points: 10, orientation: 'Guardar livro/fone; beber água.' }, { name: 'Estudos/Lição', time: '14:00', duration: 5400, points: 25, orientation: 'Marcar concluído na agenda; guardar materiais; mesa limpa.' }, { name: 'Lanche da tarde', time: '15:30', duration: 1800, points: 5, orientation: 'Louça na pia; lavar mãos.' }, { name: 'Tarefa doméstica', time: '16:00', duration: 1800, points: 15, orientation: 'Organizar guarda-roupa; separar recicláveis. Lavar mãos.' }, { name: 'Esporte/atividade física', time: '16:30', duration: 3600, points: 20, orientation: 'Banho; roupa no cesto; tênis/equipamento guardados.' }, { name: 'Tempo livre/telas (até 1h)', time: '17:30', duration: 5400, points: 10, orientation: 'Desligar; guardar dispositivo; alongar 2 min.' }, { name: 'Jantar', time: '19:00', duration: 1800, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Preparar o dia seguinte', time: '19:30', duration: 1800, points: 15, orientation: 'Mochila pronta; roupa separada; verificar agenda.' }, { name: 'Leitura/tempo em família', time: '20:00', duration: 3600, points: 15, orientation: 'Guardar livro/jogo.' }, { name: 'Higiene noturna', time: '21:00', duration: 1800, points: 10, orientation: 'Banheiro em ordem; pijama.' }, { name: 'Dormir', time: '21:30', duration: 900, points: 5, orientation: 'Apagar luz; celular fora da cama.' } ],
+            fund2_tarde: [ { name: 'Acordar e higiene', time: '07:20', duration: 900, points: 10, orientation: 'Banheiro; lavar mãos/rosto.' }, { name: 'Café da manhã', time: '07:35', duration: 1500, points: 5, orientation: 'Louça na pia; mesa limpa.' }, { name: 'Estudos/Leitura', time: '08:00', duration: 3600, points: 20, orientation: 'Marcar concluído; guardar materiais.' }, { name: 'Atividade física', time: '09:00', duration: 3600, points: 20, orientation: 'Guardar equipamento; beber água.' }, { name: 'Lanche da manhã', time: '10:00', duration: 1200, points: 5, orientation: 'Louça na pia.' }, { name: 'Tarefas da casa', time: '10:20', duration: 4200, points: 15, orientation: 'Passar pano no quarto; organizar mesa. Lavar mãos.' }, { name: 'Almoço', time: '11:30', duration: 2700, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Preparar mochila e lancheira', time: '12:15', duration: 2700, points: 10, orientation: 'Garrafinha cheia; conferir agenda; material conferido.' }, { name: 'Escola', time: '13:00', duration: 16200, points: 20, orientation: 'Guardar lancheira; anotar recados.' }, { name: 'Banho', time: '18:00', duration: 1800, points: 10, orientation: 'Pendurar toalha; roupa no cesto; secar respingos.' }, { name: 'Jantar', time: '18:30', duration: 1800, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Revisão rápida ou leitura', time: '19:00', duration: 1800, points: 15, orientation: 'Guardar materiais; preparar mochila se algo faltar.' }, { name: 'Tempo livre em família', time: '19:30', duration: 3600, points: 15, orientation: 'Guardar jogos/controles.' }, { name: 'Higiene noturna e pijama', time: '20:30', duration: 1800, points: 10, orientation: 'Banheiro em ordem.' }, { name: 'Dormir', time: '21:00', duration: 900, points: 5, orientation: 'Apagar luz; celular fora da cama.' } ],
+            fund2_integral: [ { name: 'Acordar e higiene', time: '06:50', duration: 900, points: 10, orientation: 'Banheiro; lavar mãos/rosto.' }, { name: 'Café da manhã', time: '07:05', duration: 1500, points: 5, orientation: 'Louça na pia; garrafinha cheia.' }, { name: 'Escola', time: '08:00', duration: 34200, points: 20, orientation: 'Ao sair: conferir agenda; itens pessoais.' }, { name: 'Chegar em casa e banho', time: '18:00', duration: 1800, points: 10, orientation: 'Pendurar toalha; roupa no cesto; secar respingos.' }, { name: 'Jantar', time: '18:30', duration: 1800, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Leitura/convivência familiar', time: '19:00', duration: 3600, points: 15, orientation: 'Guardar materiais.' }, { name: 'Preparar o dia seguinte', time: '20:00', duration: 1800, points: 15, orientation: 'Mochila pronta; uniforme separado; conferir agenda.' }, { name: 'Higiene noturna', time: '20:30', duration: 1800, points: 10, orientation: 'Banheiro em ordem; pijama.' }, { name: 'Dormir', time: '21:00', duration: 900, points: 5, orientation: 'Apagar luz; celular fora da cama.' } ],
+            fds_infantil: [ { name: 'Acordar e café da manhã', time: '08:00', duration: 3600, points: 10, orientation: 'Louça na pia; limpar mesa; planejar passeio.' }, { name: 'Passeio', time: '09:00', duration: 9000, points: 20, orientation: 'Guardar bicicleta/bola; lavar mãos; beber água.' }, { name: 'Atividade de casa', time: '11:30', duration: 3600, points: 15, orientation: 'Ajudar a pôr a mesa; separar brinquedos para doação. Lavar mãos.' }, { name: 'Almoço', time: '12:30', duration: 5400, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Soneca/descanso', time: '14:00', duration: 3600, points: 10, orientation: 'Dobrar cobertor; guardar travesseiro.' }, { name: 'Lanche', time: '15:00', duration: 1800, points: 5, orientation: 'Louça na pia.' }, { name: 'Brincadeira livre/visita', time: '15:30', duration: 5400, points: 15, orientation: 'Guardar brinquedos; agradecer visita.' }, { name: 'Banho', time: '17:00', duration: 7200, points: 10, orientation: 'Toalha pendurada; roupa no cesto; secar respingos.' }, { name: 'Jantar', time: '19:00', duration: 3600, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Atividade calma', time: '20:00', duration: 1800, points: 15, orientation: 'Guardar controle/livro.' }, { name: 'Dormir', time: '20:30', duration: 900, points: 5, orientation: 'Apagar luz.' } ],
+            fds_fund1: [ { name: 'Acordar e café da manhã', time: '08:00', duration: 3600, points: 10, orientation: 'Louça na pia; planejar passeio/tarefas.' }, { name: 'Passeio/Esporte', time: '09:00', duration: 7200, points: 20, orientation: 'Guardar equipamento; lavar mãos; beber água.' }, { name: 'Tarefa da casa', time: '11:00', duration: 5400, points: 15, orientation: 'Regar plantas; levar lixo; separar recicláveis. Lavar mãos.' }, { name: 'Almoço', time: '12:30', duration: 5400, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Projeto leve', time: '14:00', duration: 5400, points: 15, orientation: 'Lego, desenho, culinária. Guardar materiais; limpar bancada.' }, { name: 'Lanche', time: '15:30', duration: 1800, points: 5, orientation: 'Louça na pia.' }, { name: 'Visita familiar/Parque', time: '16:00', duration: 6000, points: 15, orientation: 'Guardar itens; agradecer; lavar mãos.' }, { name: 'Banho', time: '17:40', duration: 4800, points: 10, orientation: 'Toalha pendurada; roupa no cesto; secar respingos.' }, { name: 'Jantar', time: '19:00', duration: 3600, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Filme/Jogo em família', time: '20:00', duration: 3600, points: 15, orientation: 'Guardar controle/jogos; desligar TV.' }, { name: 'Higiene noturna e dormir', time: '21:00', duration: 900, points: 10, orientation: 'Banheiro em ordem; apagar luz.' } ],
+            fds_fund2: [ { name: 'Acordar e café da manhã', time: '08:30', duration: 3600, points: 10, orientation: 'Louça na pia; planejar passeio/atividade.' }, { name: 'Passeio/Esporte', time: '09:30', duration: 5400, points: 20, orientation: 'Guardar equipamento; hidratar; alongar rápido.' }, { name: 'Tarefas da casa', time: '11:00', duration: 5400, points: 15, orientation: 'Levar lixo; cuidar do pet; organizar quarto. Lavar mãos.' }, { name: 'Almoço', time: '12:30', duration: 5400, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Projeto pessoal', time: '14:00', duration: 5400, points: 20, orientation: 'Maquete, leitura, culinária. Guardar tudo e limpar.' }, { name: 'Lanche', time: '15:30', duration: 1800, points: 5, orientation: 'Louça na pia.' }, { name: 'Convívio social', time: '16:00', duration: 6000, points: 15, orientation: 'Visitar familiares/amigos. Guardar itens e agradecer.' }, { name: 'Banho', time: '17:40', duration: 4800, points: 10, orientation: 'Toalha pendurada; roupa no cesto; secar respingos.' }, { name: 'Jantar', time: '19:00', duration: 3600, points: 5, orientation: 'Louça na pia; escovar dentes.' }, { name: 'Filme/jogo em família', time: '20:00', duration: 3600, points: 15, orientation: 'Desligar TV; guardar controle/jogos.' }, { name: 'Higiene noturna e dormir', time: '21:00', duration: 900, points: 10, orientation: 'Banheiro em ordem; celular fora da cama.' } ],
+        };
+       
+        /**
+         * Plays a sound effect based on the given type.
+         * @param {string} type - The type of sound to play ('complete', 'reward', 'fail', 'click').
+         */
+        const playSound = (type) => {
+            if (isMuted || Tone.context.state !== 'running') return;
+            switch (type) {
+                case 'complete':
+                    const completeSynth = new Tone.Synth().toDestination();
+                    completeSynth.triggerAttackRelease("C5", "8n", Tone.now());
+                    completeSynth.triggerAttackRelease("E5", "8n", Tone.now() + 0.1);
+                    completeSynth.triggerAttackRelease("G5", "8n", Tone.now() + 0.2);
+                    break;
+                case 'reward':
+                    const rewardSynth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    const now = Tone.now();
+                    rewardSynth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "8n", now);
+                    rewardSynth.triggerAttackRelease(["E5", "G5", "C6"], "8n", now + 0.3);
+                    break;
+                case 'fail':
+                    const failSynth = new Tone.Synth().toDestination();
+                    failSynth.triggerAttackRelease("F#3", "4n");
+                    break;
+                case 'click':
+                    const metalSynth = new Tone.MetalSynth({
+                        frequency: 50, envelope: { attack: 0.001, decay: 0.4, release: 0.2 },
+                        harmonicity: 5.1, modulationIndex: 32, resonance: 4000, octaves: 1.5
+                    }).toDestination();
+                    metalSynth.triggerAttackRelease("C8", "32n");
+                    break;
+                case 'tick':
+                    const tickSynth = new Tone.MembraneSynth().toDestination();
+                    tickSynth.triggerAttackRelease("C2", "64n", Tone.now());
+                    break;
+            }
+        };
+
+
+        /**
+         * Applies a visual theme to the application by setting CSS variables.
+         * @param {string} themeName - The name of the theme to apply (e.g., 'aurora-boy', 'fund1').
+         */
+        const applyTheme = (themeName) => {
+            const themeConfig = THEMES[themeName] || THEMES['fund1']; // Default to fund1 if theme not found
+            document.body.classList.toggle('theme-aurora', themeConfig.isAurora);
+
+            if (themeConfig.isAurora) {
+                document.body.style.backgroundImage = themeConfig.backgroundImage;
+            } else {
+                document.body.style.backgroundImage = 'linear-gradient(rgba(0,0,0,0.03) 2px, transparent 2px), linear-gradient(90deg, rgba(0,0,0,0.03) 2px, transparent 2px)';
+            }
+            
+            for (const [key, value] of Object.entries(themeConfig.vars)) {
+                document.documentElement.style.setProperty(key, value);
+            }
+        };
+
+        // --- Data Persistence Layer ---
+        const saveDataForProfile = () => {
+            if (!activeProfile) return;
+            const profileName = activeProfile.name;
+            localStorage.setItem(`tasks_${profileName}`, JSON.stringify(tasks));
+            localStorage.setItem(`score_${profileName}`, totalScoreEl.textContent);
+            localStorage.setItem(`theme_${profileName}`, localStorage.getItem('kidTheme'));
+        };
+
+        const loadDataForProfile = (profile) => {
+            activeProfile = profile;
+            const profileName = profile.name;
+
+            // Weekly reset check for the specific profile
+            const lastResetStr = localStorage.getItem(`lastReset_${profileName}`);
+            const thisWeekStart = getStartOfWeek();
+            if (!lastResetStr || new Date(lastResetStr) < thisWeekStart) {
+                const savedTasks = localStorage.getItem(`tasks_${profileName}`);
+                if (savedTasks) {
+                    let tasksToReset = JSON.parse(savedTasks);
+                    tasksToReset.forEach(task => { task.status = 'pending'; });
+                    localStorage.setItem(`tasks_${profileName}`, JSON.stringify(tasksToReset));
+                }
+                localStorage.setItem(`lastReset_${profileName}`, thisWeekStart.toISOString());
+            }
+
+            tasks = JSON.parse(localStorage.getItem(`tasks_${profileName}`) || '[]');
+            totalScoreEl.textContent = localStorage.getItem(`score_${profileName}`) || '0';
+            const theme = localStorage.getItem(`theme_${profileName}`) || `aurora-${profile.gender}`;
+            applyTheme(theme);
+            localStorage.setItem('kidTheme', theme);
+        };
+        
+        const deleteProfileData = (profileName) => {
+            localStorage.removeItem(`tasks_${profileName}`);
+            localStorage.removeItem(`score_${profileName}`);
+            localStorage.removeItem(`theme_${profileName}`);
+            localStorage.removeItem(`lastReset_${profileName}`);
+            localStorage.removeItem(`completedDays_${profileName}`);
+        };
+
+        // --- Core App Logic ---
+        const initializeApp = () => {
+            profiles = JSON.parse(localStorage.getItem('adventureProfiles')) || [];
+            if (profiles.length > 0) {
+                renderProfileSelection();
+                profileSelectModal.classList.add('active');
+            } else {
+                // No profiles exist, go straight to creation and hide the back button
+                profileCreateModal.classList.add('active');
+                cancelCreateProfileBtn.classList.add('hidden'); 
+            }
+            applyTheme('aurora-boy'); // Default theme for initial screens
+        };
+
+        const launchMainApp = (profile) => {
+            loadDataForProfile(profile);
+            updateAllTaskStatuses();
+            saveDataForProfile(); // Save updated statuses
+
+            mainAvatarEl.textContent = activeProfile.avatar;
+            kidNameDisplayEl.textContent = `A Aventura de ${activeProfile.name}`;
+            
+            profileSelectModal.classList.remove('active');
+            profileCreateModal.classList.remove('active');
+            mainApp.classList.remove('hidden');
+            mainApp.classList.add('flex');
+            setActiveDay();
+        };
+
+        // --- UI Rendering ---
+        const renderProfileSelection = () => {
+            profileListEl.innerHTML = '';
+            if (profiles.length === 0) {
+                profileListEl.innerHTML = `<p class="text-sm text-gray-500">Nenhum aventureiro encontrado. Crie um novo!</p>`;
+                return;
+            }
+            profiles.forEach(profile => {
+                const profileBtnContainer = document.createElement('div');
+                profileBtnContainer.className = 'flex items-center gap-2';
+                profileBtnContainer.innerHTML = `
+                    <button class="profile-select-btn w-full text-left flex items-center gap-4 p-3 rounded-lg transition-colors hover:bg-gray-200" data-name="${profile.name}">
+                        <span class="text-3xl">${profile.avatar}</span>
+                        <span class="font-bold text-lg">${profile.name}</span>
+                    </button>
+                    <button class="profile-delete-btn p-2 rounded-full hover:bg-red-200 text-red-500" data-name="${profile.name}">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd"></path></svg>
+                    </button>
+                `;
+                profileListEl.appendChild(profileBtnContainer);
+            });
+        };
+
+        const renderTasks = () => {
+             taskListEl.innerHTML = '';
+             const tasksForToday = tasks.filter(t => t.day === currentDay).sort((a,b) => a.time.localeCompare(b.time));
+             if (tasksForToday.length === 0 && activeProfile) {
+                  taskListEl.innerHTML = `<div class="text-center p-8 flex flex-col items-center justify-center h-full" style="color: var(--text-secondary);"><h3 class="font-pixel text-xl mb-2" style="color: var(--text-primary);">Dia Livre!</h3><p>Nenhuma missão hoje, ${activeProfile.name}.</p></div>`;
+             } else {
+                  tasksForToday.forEach(task => {
+                       const taskEl = document.createElement('div');
+                       const isClickable = task.status !== 'completed';
+                       taskEl.className = `relative p-3 sm:p-4 transition-all duration-300 content-card ${isClickable ? 'cursor-pointer hover:shadow-lg hover:-translate-y-1' : ''}`;
+                       taskEl.dataset.id = task.id;
+                       const now = new Date();
+                       const [hours, minutes] = task.time.split(':');
+                       const taskStartToday = new Date();
+                       taskStartToday.setHours(hours, minutes, 0, 0);
+                       const taskEnd = new Date(taskStartToday.getTime() + task.duration * 1000);
+                       let initialPercent = 100, barColor = 'var(--states-success)', textClass = 'task-text-default';
+                       let feedbackContent = `<div class="font-bold text-lg sm:text-xl score-text">+${task.points}</div>`;
+                       if (task.status === 'pending') {
+                            barColor = 'var(--accent)';
+                       } else if (task.status === 'active') {
+                            const totalDuration = taskEnd - taskStartToday;
+                            const remainingTime = taskEnd - now;
+                            initialPercent = Math.max(0, (remainingTime / totalDuration) * 100);
+                            if(initialPercent <= 60) barColor = 'var(--states-warning)';
+                            if(initialPercent <= 20) barColor = 'var(--states-error)';
+                            textClass = 'task-text-overlay';
+                            feedbackContent = `<span class="countdown-timer font-pixel text-base sm:text-lg"></span> <div class="font-bold text-lg sm:text-xl score-text">+${task.points}</div>`;
+                       } else { 
+                            barColor = 'var(--bg-muted)';
+                            feedbackContent = '';
+                       }
+
+                       const iconHTML = task.status === 'failed' 
+                           ? `<div class="task-status-icon failure-icon"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 4 L20 20 M20 4 L4 20" stroke-width="5" stroke="#FFF"/></svg></div>`
+                           : task.status === 'completed'
+                           ? `<div class="task-status-icon completion-icon"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 12 L10 18 L20 6" stroke-width="5" stroke="#FFF" fill="none"/></svg></div>`
+                           : '';
+                       
+                       const bonusIndicatorHTML = task.isBonus ? `<span class="text-yellow-400 ml-2 text-xl">★</span>` : '';
+
+                       taskEl.innerHTML = `
+                           <div class="task-timer-bar" style="width: ${initialPercent}%; background-color: ${barColor};"></div>
+                           <div class="task-content flex items-center justify-between gap-4">
+                               <div class="flex items-center gap-3 flex-grow min-w-0">
+                                    ${iconHTML}
+                                   <div class="${textClass} truncate">
+                                        <div class="flex items-center">
+                                            <span class="font-semibold text-base sm:text-lg truncate">${task.name}</span>
+                                            ${bonusIndicatorHTML}
+                                        </div>
+                                       <div class="text-xs">${task.time}</div>
+                                   </div>
+                               </div>
+                               <div class="flex items-center gap-4 flex-shrink-0">
+                                   <div class="task-controls">
+                                       <button class="control-btn edit-task-btn"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z"></path><path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd"></path></svg></button>
+                                       <button class="control-btn delete-task-btn"><svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm4 0a1 1 0 012 0v6a1 1 0 11-2 0V8z" clip-rule="evenodd"></path></svg></button>
+                                   </div>
+                                   <div class="flex items-center gap-4 ${textClass}">
+                                    ${feedbackContent}
+                                   </div>
+                               </div>
+                           </div>
+                       `;
+                       if(task.status === 'completed') {
+                            taskEl.classList.add('opacity-60');
+                       }
+                       taskListEl.appendChild(taskEl);
+                 });
+             }
+        };
+
+        const renderCalendar = () => {
+             const year = currentCalendarDate.getFullYear();
+             const month = currentCalendarDate.getMonth();
+             const today = new Date();
+             monthYearEl.textContent = `${new Date(year, month).toLocaleString('pt-BR', { month: 'long' }).toUpperCase()} ${year}`;
+             calendarGrid.innerHTML = '';
+             const dayNames = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+             dayNames.forEach(day => {
+                 calendarGrid.innerHTML += `<div class="day-name text-sm">${day}</div>`;
+             });
+             const firstDayOfMonth = new Date(year, month, 1).getDay();
+             const daysInMonth = new Date(year, month + 1, 0).getDate();
+             const completedDays = JSON.parse(localStorage.getItem(`completedDays_${activeProfile.name}`) || '[]');
+             for (let i = 0; i < firstDayOfMonth; i++) {
+                 calendarGrid.innerHTML += `<div></div>`;
+             }
+             for (let day = 1; day <= daysInMonth; day++) {
+                 const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                 const isCompleted = completedDays.includes(dateString);
+                 const isToday = day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+                 calendarGrid.innerHTML += `<div class="calendar-day flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-sm sm:text-base ${isCompleted ? 'completed-day' : ''} ${isToday ? 'today' : ''}">${day}</div>`;
+             }
+        };
+
+        // --- Task & Date Logic ---
+        const getStartOfWeek = () => {
+            const today = new Date();
+            const day = today.getDay();
+            const diff = today.getDate() - day + (day === 0 ? -6 : 1);
+            const monday = new Date(today.setDate(diff));
+            monday.setHours(0, 0, 0, 0);
+            return monday;
+        };
+
+        const getDateForDayOfWeek = (dayOfWeek) => {
+            const today = new Date();
+            const currentDayIndex = today.getDay(); 
+            const targetDayIndex = dayMap.indexOf(dayOfWeek);
+            const dayDifference = targetDayIndex - currentDayIndex;
+            const targetDate = new Date(today);
+            targetDate.setDate(today.getDate() + dayDifference);
+            targetDate.setHours(0, 0, 0, 0);
+            return targetDate;
+        };
+
+        const updateAllTaskStatuses = () => {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            tasks.forEach(task => {
+                if (task.status === 'completed') return;
+
+                const taskDate = getDateForDayOfWeek(task.day);
+                
+                if (taskDate < today) {
+                    task.status = 'failed';
+                } else if (taskDate > today) {
+                    task.status = 'pending';
+                } else {
+                    const [hours, minutes] = task.time.split(':');
+                    const taskEnd = new Date();
+                    taskEnd.setHours(hours, minutes, 0, 0);
+                    taskEnd.setSeconds(taskEnd.getSeconds() + task.duration);
+                    
+                    if (new Date() > taskEnd) {
+                        task.status = 'failed';
+                    } else {
+                        task.status = 'pending';
+                    }
+                }
+            });
+        };
+
+        const startTimers = () => {
+            if (timerInterval) clearInterval(timerInterval);
+            if (currentDay !== dayMap[new Date().getDay()]) return;
+
+            timerInterval = setInterval(() => {
+                const now = new Date();
+                let needsRender = false;
+                tasks.forEach(task => {
+                    if (task.day !== currentDay || (task.status !== 'pending' && task.status !== 'active')) return;
+                    
+                    const [hours, minutes] = task.time.split(':');
+                    const taskStartToday = new Date();
+                    taskStartToday.setHours(hours, minutes, 0, 0);
+                    const taskEnd = new Date(taskStartToday.getTime() + task.duration * 1000);
+
+                    if (now >= taskStartToday && task.status === 'pending') {
+                        task.status = 'active';
+                        needsRender = true;
+                    }
+                    if (now >= taskEnd && task.status === 'active') {
+                        task.status = 'failed';
+                        playSound('fail');
+                        needsRender = true;
+                    }
+                });
+                renderTaskProgress();
+                if (needsRender) renderTasks();
+            }, 1000);
+        };
+
+        const formatTime = (ms) => {
+            if (ms <= 0) return '00:00';
+            const totalSeconds = Math.ceil(ms / 1000);
+            const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+            const seconds = (totalSeconds % 60).toString().padStart(2, '0');
+            return `${minutes}:${seconds}`;
+        };
+
+        const renderTaskProgress = () => {
+            const now = new Date();
+            tasks.forEach(task => {
+                if (task.status === 'active') {
+                    const taskEl = document.querySelector(`[data-id='${task.id}']`);
+                    if(!taskEl) return;
+                    const timerBar = taskEl.querySelector('.task-timer-bar');
+                    const countdownEl = taskEl.querySelector('.countdown-timer');
+                    const [hours, minutes] = task.time.split(':');
+                    const taskStartToday = new Date();
+                    taskStartToday.setHours(hours, minutes, 0, 0);
+                    const taskEnd = new Date(taskStartToday.getTime() + task.duration * 1000);
+                    const totalDuration = taskEnd - taskStartToday;
+                    const remainingTime = taskEnd - now;
+                    let remainingPercent = Math.max(0, (remainingTime / totalDuration) * 100);
+
+                    if(timerBar) timerBar.style.width = `${remainingPercent}%`;
+                    if(countdownEl) countdownEl.textContent = formatTime(remainingTime);
+
+                    if (remainingPercent > 60) {
+                        if(timerBar) timerBar.style.backgroundColor = 'var(--states-success)';
+                        taskEl.classList.remove('timer-ending');
+                    } else if (remainingPercent > 20) {
+                        if(timerBar) timerBar.style.backgroundColor = 'var(--states-warning)';
+                        taskEl.classList.remove('timer-ending');
+                    } else {
+                        if(timerBar) timerBar.style.backgroundColor = 'var(--states-error)';
+                        if (remainingTime > 0 && remainingTime < 20000) {
+                            taskEl.classList.add('timer-ending');
+                            playSound('tick');
+                        } else {
+                            taskEl.classList.remove('timer-ending');
+                        }
+                    }
+                }
+            });
+        };
+
+        const saveCompletedDay = (dateToSave) => {
+            if (!activeProfile) return;
+            const dateString = `${dateToSave.getFullYear()}-${String(dateToSave.getMonth() + 1).padStart(2, '0')}-${String(dateToSave.getDate()).padStart(2, '0')}`;
+            const completedDays = JSON.parse(localStorage.getItem(`completedDays_${activeProfile.name}`) || '[]');
+            if (!completedDays.includes(dateString)) {
+                completedDays.push(dateString);
+                localStorage.setItem(`completedDays_${activeProfile.name}`, JSON.stringify(completedDays));
+            }
+        };
+
+        const uncompleteDay = (dayOfWeek) => {
+            if (!activeProfile) return;
+            const dateToUncomplete = getDateForDayOfWeek(dayOfWeek);
+            const dateString = `${dateToUncomplete.getFullYear()}-${String(dateToUncomplete.getMonth() + 1).padStart(2, '0')}-${String(dateToUncomplete.getDate()).padStart(2, '0')}`;
+            let completedDays = JSON.parse(localStorage.getItem(`completedDays_${activeProfile.name}`) || '[]');
+            const dayIndex = completedDays.indexOf(dateString);
+            if (dayIndex > -1) {
+                completedDays.splice(dayIndex, 1);
+                localStorage.setItem(`completedDays_${activeProfile.name}`, JSON.stringify(completedDays));
+            }
+        };
+
+        const checkForDailyCompletion = () => {
+            const tasksForDay = tasks.filter(t => t.day === currentDay);
+            if (tasksForDay.length > 0 && tasksForDay.every(t => t.status === 'completed')) {
+                const completedDate = getDateForDayOfWeek(currentDay);
+                const today = new Date();
+                today.setHours(0,0,0,0);
+                if (completedDate <= today) {
+                    const dayNameMap = { seg: 'Segunda-feira', ter: 'Terça-feira', qua: 'Quarta-feira', qui: 'Quinta-feira', sex: 'Sexta-feira', sab: 'Sábado', dom: 'Domingo'};
+                    const dayName = dayNameMap[currentDay] || 'hoje';
+                    document.getElementById('rewardMessage').innerHTML = `Você completou todas as missões de <strong>${dayName}</strong>!<br>Uma estrela ★ foi adicionada ao seu calendário.`;
+                   
+                    rewardModal.classList.add('active');
+                    saveCompletedDay(completedDate);
+                }
+            }
+        };
+
+        const completeTask = (task, taskEl) => {
+            if (task.status === 'completed') return;
+            let awardedPoints = task.points;
+            if (task.status === 'failed') { awardedPoints = 0; }
+            if (task.isBonus) { awardedPoints *= 2; }
+            task.status = 'completed';
+            let currentScore = parseInt(totalScoreEl.textContent) + awardedPoints;
+            totalScoreEl.textContent = currentScore;
+            if (awardedPoints > 0) {
+                playSound('complete');
+                showCoinAnimation(taskEl, task.isBonus);
+            }
+            saveDataForProfile();
+            renderTasks();
+            checkForDailyCompletion();
+        };
+
+        // --- Event Listeners ---
+        profileListEl.addEventListener('click', (e) => {
+            const profileBtn = e.target.closest('.profile-select-btn');
+            const deleteBtn = e.target.closest('.profile-delete-btn');
+            
+            if (profileBtn) {
+                const profileName = profileBtn.dataset.name;
+                const profileToLoad = profiles.find(p => p.name === profileName);
+                if (profileToLoad) {
+                    launchMainApp(profileToLoad);
+                }
+            } else if (deleteBtn) {
+                const profileNameToDelete = deleteBtn.dataset.name;
+                // Use custom modal
+                confirmMessage.innerHTML = `Tem certeza que deseja apagar o perfil de <strong>${profileNameToDelete}</strong>? Todo o progresso será perdido para sempre.`;
+                confirmModal.dataset.profileNameToDelete = profileNameToDelete;
+                confirmOkBtn.textContent = 'Apagar'; // Customize button text
+                confirmModal.classList.add('active');
+            }
+        });
+
+        showCreateProfileBtn.addEventListener('click', () => {
+            profileSelectModal.classList.remove('active');
+            profileCreateModal.classList.add('active');
+            // Ensure the back button is visible when coming from the selection screen
+            cancelCreateProfileBtn.classList.remove('hidden');
+        });
+        
+        cancelCreateProfileBtn.addEventListener('click', () => {
+            profileCreateModal.classList.remove('active');
+            // FIX: Always return to the profile selection screen.
+            profileSelectModal.classList.add('active');
+        });
+
+        profileForm.addEventListener('submit', e => {
+            e.preventDefault();
+            profileErrorEl.textContent = '';
+            const name = document.getElementById('kidName').value.trim();
+            const gender = kidGenderInput.value;
+            const avatar = kidAvatarInput.value;
+
+            if (profiles.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+                profileErrorEl.textContent = 'Este nome já existe. Escolha outro.';
+                return;
+            }
+            if (!gender || !avatar) {
+                profileErrorEl.textContent = 'Por favor, escolha um gênero e um avatar.';
+                return;
+            }
+            
+            const newProfile = {
+                name: name,
+                ageBracket: document.getElementById('kidAgeBracket').value,
+                gender: gender, avatar: avatar,
+                schoolShift: document.getElementById('kidSchoolShift').value
+            };
+            profiles.push(newProfile);
+            localStorage.setItem('adventureProfiles', JSON.stringify(profiles));
+            
+            let newTasks = [];
+            const weekdays = ['seg', 'ter', 'qua', 'qui', 'sex'];
+            const weekend = ['sab', 'dom'];
+            const weekRoutineKey = `${newProfile.ageBracket}_${newProfile.schoolShift}`;
+            if (defaultTasks[weekRoutineKey]) {
+                weekdays.forEach(day => {
+                    newTasks = newTasks.concat(defaultTasks[weekRoutineKey].map(t => ({...t, id: Date.now() + Math.random(), day, isBonus: false, status: 'pending'})));
+                });
+            }
+            const weekendRoutineKey = `fds_${newProfile.ageBracket}`;
+            if (defaultTasks[weekendRoutineKey]) {
+                weekend.forEach(day => {
+                    newTasks = newTasks.concat(defaultTasks[weekendRoutineKey].map(t => ({...t, id: Date.now() + Math.random(), day, isBonus: false, status: 'pending'})));
+                });
+            }
+            tasks = newTasks;
+            activeProfile = newProfile;
+            totalScoreEl.textContent = '0';
+            localStorage.setItem(`tasks_${newProfile.name}`, JSON.stringify(tasks));
+            localStorage.setItem(`score_${newProfile.name}`, '0');
+            localStorage.setItem(`theme_${newProfile.name}`, 'aurora-' + newProfile.gender);
+
+            launchMainApp(newProfile);
+        });
+
+        switchProfileBtn.addEventListener('click', () => {
+            mainApp.classList.add('hidden');
+            mainApp.classList.remove('flex');
+            settingsModal.classList.remove('active');
+            initializeApp();
+        });
+        
+        deleteProfileBtn.addEventListener('click', () => {
+            profileNameToDeleteEl.textContent = activeProfile.name;
+            settingsDefault.classList.add('hidden');
+            settingsConfirmDelete.classList.remove('hidden');
+        });
+
+        cancelDeleteBtn.addEventListener('click', () => {
+            settingsDefault.classList.remove('hidden');
+            settingsConfirmDelete.classList.add('hidden');
+        });
+        
+        confirmDeleteBtn.addEventListener('click', () => {
+            const profileNameToDelete = activeProfile.name;
+            profiles = profiles.filter(p => p.name !== profileNameToDelete);
+            localStorage.setItem('adventureProfiles', JSON.stringify(profiles));
+            deleteProfileData(profileNameToDelete);
+            
+            activeProfile = null;
+            settingsConfirmDelete.classList.add('hidden');
+            settingsDefault.classList.remove('hidden');
+            settingsModal.classList.remove('active');
+            mainApp.classList.add('hidden');
+            mainApp.classList.remove('flex');
+            initializeApp();
+        });
+
+        confirmCancelBtn.addEventListener('click', () => {
+            confirmModal.classList.remove('active');
+        });
+
+        confirmOkBtn.addEventListener('click', () => {
+            const profileNameToDelete = confirmModal.dataset.profileNameToDelete;
+            if (profileNameToDelete) {
+                profiles = profiles.filter(p => p.name !== profileNameToDelete);
+                localStorage.setItem('adventureProfiles', JSON.stringify(profiles));
+                deleteProfileData(profileNameToDelete);
+                renderProfileSelection();
+                
+                // If no profiles are left, go to the create screen
+                if (profiles.length === 0) {
+                    profileSelectModal.classList.remove('active');
+                    profileCreateModal.classList.add('active');
+                    cancelCreateProfileBtn.classList.add('hidden');
+                }
+
+                confirmModal.classList.remove('active');
+                delete confirmModal.dataset.profileNameToDelete;
+            }
+        });
+
+        // --- Other essential functions and event listeners ---
+
+        const populateAvatars = (gender) => {
+            const avatarContainer = document.getElementById(`avatar-selection-${gender}`).querySelector('.avatar-selector-grid');
+            const avatars = gender === 'boy' ? boyAvatars : girlAvatars;
+            avatarContainer.innerHTML = '';
+            avatars.forEach(avatar => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'avatar-button';
+                button.textContent = avatar;
+                button.dataset.avatar = avatar;
+                avatarContainer.appendChild(button);
+            });
+        };
+
+        function handleAvatarSelection(e, gender) {
+            const button = e.target.closest('.avatar-button');
+            if (button) {
+                kidAvatarInput.value = button.dataset.avatar;
+                const container = document.getElementById(`avatar-selection-${gender}`);
+                container.querySelectorAll('.avatar-button').forEach(btn => btn.classList.remove('selected'));
+                button.classList.add('selected');
+            }
+        }
+
+        const updateMuteButton = () => {
+            volumeOnIcon.classList.toggle('hidden', isMuted);
+            volumeOffIcon.classList.toggle('hidden', !isMuted);
+        };
+
+        const showCoinAnimation = (element, isBonus = false) => {
+            const parentEl = mainApp;
+            const rect = element.getBoundingClientRect();
+            const parentRect = parentEl.getBoundingClientRect();
+            const coinCount = isBonus ? 16 : 8;
+            for (let i = 0; i < coinCount; i++) {
+                const coin = document.createElement('div');
+                coin.className = 'coin-animation';
+                coin.innerHTML = '&#10022;';
+                const startX = (rect.left - parentRect.left) + (rect.width / 2) - 12;
+                const startY = (rect.top - parentRect.top) + (rect.height / 2) - 12;
+                coin.style.setProperty('--start-x', `${startX}px`);
+                coin.style.setProperty('--start-y', `${startY}px`);
+                const midX = (Math.random() - 0.5) * 80;
+                coin.style.setProperty('--mid-x', `${midX}px`);
+                coin.style.setProperty('--end-x', `${midX * 2}px`);
+                coin.style.animationDuration = `${0.8 + Math.random() * 0.4}s`;
+                parentEl.appendChild(coin);
+                setTimeout(() => coin.remove(), 1200);
+            }
+        };
+
+        const openTaskModalForEdit = (task) => {
+            const form = addTaskForm;
+            form.dataset.editingId = task.id;
+            document.getElementById('modalTitle').textContent = "Editar Missão";
+            document.getElementById('modalSubmitBtn').textContent = "Salvar";
+            form.querySelector('#taskNameInput').value = task.name;
+            form.querySelector('#taskPointsInput').value = task.points;
+            form.querySelector('#taskDurationInput').value = task.duration / 60;
+            form.querySelector('#taskDayInput').value = task.day;
+            form.querySelector('#taskTimeInput').value = task.time;
+            form.querySelector('#isBonusInput').checked = task.isBonus;
+            form.querySelector('#taskOrientationInput').value = task.orientation || '';
+            addTaskModal.classList.add('active');
+        };
+
+        const resetTaskModal = () => {
+            const form = addTaskForm;
+            form.removeAttribute('data-editing-id');
+            document.getElementById('modalTitle').textContent = "Criar Missão";
+            document.getElementById('modalSubmitBtn').textContent = "Salvar";
+            form.reset();
+        };
+
+        const setActiveDay = () => {
+            daySelectors.forEach(btn => {
+                const isActive = btn.dataset.day === currentDay;
+                btn.style.backgroundColor = isActive ? 'var(--brand-primary)' : 'var(--bg-muted)';
+                btn.style.color = isActive ? 'var(--text-on-primary)' : 'var(--text-primary)';
+            });
+            updateAllTaskStatuses();
+            renderTasks();
+            startTimers();
+        };
+
+        const showRewardParticles = () => {
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.style.position = 'absolute';
+                particle.style.left = '50%';
+                particle.style.top = '50%';
+                particle.style.width = `${Math.random() * 8 + 4}px`;
+                particle.style.height = particle.style.width;
+                particle.style.borderRadius = '50%';
+                const colors = ['#FFD700', '#FFA500', '#fefce8'];
+                particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.pointerEvents = 'none';
+                particle.style.zIndex = '100';
+                chestContainer.appendChild(particle);
+
+                const angle = Math.random() * Math.PI * 2;
+                const distance = Math.random() * 80 + 20;
+                const duration = Math.random() * 1000 + 500;
+
+                particle.animate([
+                    { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+                    { transform: `translate(calc(-50% + ${Math.cos(angle) * distance}px), calc(-50% + ${Math.sin(angle) * distance}px)) scale(0)`, opacity: 0 }
+                ], {
+                    duration: duration,
+                    easing: 'ease-out'
+                }).onfinish = () => particle.remove();
+            }
+        };
+
+        const updateThemeSelector = () => {
+            const currentTheme = localStorage.getItem('kidTheme') || 'aurora-boy';
+            document.querySelectorAll('.theme-button').forEach(btn => {
+                const buttonThemeName = btn.dataset.theme;
+                let isSelected = currentTheme === buttonThemeName;
+                if (buttonThemeName === 'aurora' && currentTheme.startsWith('aurora')) {
+                    isSelected = true;
+                }
+                btn.classList.toggle('selected', isSelected);
+            });
+        };
+
+        // Re-adding event listeners
+        addTaskForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const editingId = parseFloat(addTaskForm.dataset.editingId);
+            const taskData = {
+                name: document.getElementById('taskNameInput').value,
+                points: parseInt(document.getElementById('taskPointsInput').value),
+                duration: parseInt(document.getElementById('taskDurationInput').value) * 60,
+                day: document.getElementById('taskDayInput').value,
+                time: document.getElementById('taskTimeInput').value,
+                isBonus: document.getElementById('isBonusInput').checked,
+                orientation: document.getElementById('taskOrientationInput').value.trim(),
+            };
+            
+            uncompleteDay(taskData.day);
+           
+            if (editingId) {
+                const taskIndex = tasks.findIndex(t => t.id === editingId);
+                if (taskIndex !== -1) {
+                    tasks[taskIndex] = { ...tasks[taskIndex], ...taskData, status: 'pending' };
+                }
+            } else {
+                tasks.push({ ...taskData, id: Date.now(), status: 'pending' });
+            }
+            saveDataForProfile();
+            resetTaskModal();
+            addTaskModal.classList.remove('active');
+            currentDay = taskData.day;
+            setActiveDay();
+        });
+
+        taskListEl.addEventListener('click', e => {
+            const taskEl = e.target.closest('[data-id]');
+            if (!taskEl) return;
+            const taskId = parseFloat(taskEl.dataset.id);
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            const deleteBtn = e.target.closest('.delete-task-btn');
+            const editBtn = e.target.closest('.edit-task-btn');
+
+            if (isEditMode) {
+                if(deleteBtn) {
+                    tasks = tasks.filter(t => t.id !== taskId);
+                    saveDataForProfile();
+                    renderTasks();
+                } else if (editBtn) {
+                    openTaskModalForEdit(task);
+                }
+            } else {
+                completeTask(task, taskEl);
+            }
+        });
+
+        daySelectors.forEach(btn => btn.addEventListener('click', () => {
+            currentDay = btn.dataset.day;
+            setActiveDay();
+        }));
+
+        openModalBtn.addEventListener('click', () => {
+            resetTaskModal();
+            document.getElementById('taskDayInput').value = currentDay;
+            addTaskModal.classList.add('active');
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            addTaskModal.classList.remove('active');
+            resetTaskModal();
+        });
+
+        chestContainer.addEventListener('click', () => {
+            const chestLid = chestContainer.querySelector('svg > path:nth-child(3)');
+            if (chestLid.style.transform === 'rotateX(-120deg)') return; 
+           
+            playSound('reward');
+           
+            chestLid.style.transition = 'transform 0.5s ease-in-out';
+            chestLid.style.transformOrigin = 'bottom center';
+            chestLid.style.transform = 'rotateX(-120deg)';
+            setTimeout(showRewardParticles, 200);
+        });
+
+        closeRewardBtn.addEventListener('click', () => {
+            rewardModal.classList.remove('active');
+            const chestLid = chestContainer.querySelector('svg > path:nth-child(3)');
+            chestLid.style.transform = 'none';
+        });
+
+        themeSelector.addEventListener('click', (e) => {
+            const themeButton = e.target.closest('.theme-button');
+            if(themeButton) {
+                let theme = themeButton.dataset.theme;
+                if (theme === 'aurora') {
+                    theme = (activeProfile && activeProfile.gender) ? 'aurora-' + activeProfile.gender : 'aurora-boy';
+                }
+                applyTheme(theme);
+                localStorage.setItem('kidTheme', theme);
+                saveDataForProfile(); // Save theme change to profile
+                updateThemeSelector();
+            }
+        });
+
+        genderButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const selectedGender = button.dataset.gender;
+                kidGenderInput.value = selectedGender;
+               
+                genderButtons.forEach(btn => {
+                    btn.classList.remove('selected', 'selected-boy', 'selected-girl');
+                });
+                button.classList.add('selected');
+                button.classList.add(selectedGender === 'boy' ? 'selected-boy' : 'selected-girl');
+
+                document.getElementById('avatar-selection-boy').classList.toggle('hidden', selectedGender !== 'boy');
+                document.getElementById('avatar-selection-girl').classList.toggle('hidden', selectedGender !== 'girl');
+                
+                applyTheme('aurora-' + selectedGender);
+            });
+        });
+
+        document.getElementById('avatar-selection-boy').addEventListener('click', (e) => handleAvatarSelection(e, 'boy'));
+        document.getElementById('avatar-selection-girl').addEventListener('click', (e) => handleAvatarSelection(e, 'girl'));
+
+        toggleEditModeBtn.addEventListener('click', () => {
+            isEditMode = !isEditMode;
+            mainApp.classList.toggle('edit-mode');
+            lockIcon.classList.toggle('hidden');
+            unlockIcon.classList.toggle('hidden');
+        });
+
+        toggleMuteBtn.addEventListener('click', () => {
+            isMuted = !isMuted;
+            localStorage.setItem('isMuted', isMuted);
+            updateMuteButton();
+        });
+       
+        document.body.addEventListener('click', async (e) => {
+            if (Tone.context.state !== 'running') {
+                await Tone.start();
+            }
+            if (e.target.closest('button')) {
+                playSound('click');
+            }
+        }, { once: true });
+       
+        taskListEl.addEventListener('mouseover', (e) => {
+            const taskEl = e.target.closest('[data-id]');
+            if (!taskEl) return;
+
+            const taskId = parseFloat(taskEl.dataset.id);
+            const task = tasks.find(t => t.id === taskId);
+
+            if (task && task.orientation) {
+                taskTooltip.textContent = task.orientation;
+                const rect = taskEl.getBoundingClientRect();
+                taskTooltip.style.left = `${rect.left + rect.width / 2}px`;
+                taskTooltip.style.top = `${rect.top}px`;
+                taskTooltip.style.transform = 'translateX(-50%) translateY(-100%) translateY(-8px)';
+                taskTooltip.style.opacity = '1';
+            }
+        });
+
+        taskListEl.addEventListener('mouseout', (e) => {
+            const taskEl = e.target.closest('[data-id]');
+            if (!taskEl) return;
+            taskTooltip.style.opacity = '0';
+        });
+
+        openSettingsBtn.addEventListener('click', () => {
+            settingsDefault.classList.remove('hidden');
+            settingsConfirmDelete.classList.add('hidden');
+            updateThemeSelector();
+            settingsModal.classList.add('active');
+        });
+
+        closeSettingsBtn.addEventListener('click', () => settingsModal.classList.remove('active'));
+
+        openCalendarBtn.addEventListener('click', () => {
+            currentCalendarDate = new Date();
+            renderCalendar();
+            calendarModal.classList.add('active');
+        });
+
+        closeCalendarBtn.addEventListener('click', () => calendarModal.classList.remove('active'));
+
+        prevMonthBtn.addEventListener('click', () => {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        nextMonthBtn.addEventListener('click', () => {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + 1);
+            renderCalendar();
+        });
+        
+        // --- Initial Load ---
+        populateAvatars('boy');
+        populateAvatars('girl');
+        updateMuteButton();
+        initializeApp();
+    });
+    </script>
+</body>
+</html>
+
+
+
